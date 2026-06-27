@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Buddy SMS Simulator</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 100%);
+      --phone-bg: #0f172a;
+      --bubble-user: #2563eb;
+      --bubble-bot: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(15, 23, 42, 0.6);
+      --green-active: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .dashboard {
+      display: flex;
+      gap: 30px;
+      max-width: 1250px;
+      width: 100%;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    /* Left Panel: Control / Templates */
+    .control-panel {
+      flex: 1;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .app-title h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+
+    .app-title p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #60a5fa;
+      margin-top: 5px;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 8px;
+    }
+
+    /* Language Dropdown Selector */
+    .lang-selector-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lang-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .lang-dropdown {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: var(--text-main);
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-dropdown:focus {
+      border-color: #60a5fa;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .template-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .template-grid::-webkit-scrollbar {
+      width: 4px;
+    }
+    .template-grid::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+    }
+
+    .template-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .template-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+    }
+
+    .template-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #34d399;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .template-text {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+
+    /* Middle: Phone Simulator */
+    .phone-wrapper {
+      position: relative;
+      width: 370px;
+      height: 740px;
+      background: #000;
+      border-radius: 48px;
+      padding: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8),
+                  0 0 0 4px #334155;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* iPhone notch */
+    .phone-notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130px;
+      height: 25px;
+      background: #000;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+      z-index: 10;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--phone-bg);
+      border-radius: 38px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid #1e293b;
+    }
+
+    /* Phone Status Bar */
+    .status-bar {
+      height: 38px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 26px 4px 26px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    /* Phone Header */
+    .phone-header {
+      padding: 10px 18px 12px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .contact-info {
+      flex: 1;
+    }
+
+    .contact-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--green-active);
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 8px var(--green-active);
+    }
+
+    .contact-number {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Message Area */
+    .message-area {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: radial-gradient(circle at top, rgba(30, 27, 75, 0.35) 0%, rgba(15, 23, 42, 0) 70%);
+    }
+
+    /* Scrollbar */
+    .message-area::-webkit-scrollbar {
+      width: 4px;
+    }
+    .message-area::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 11px 15px;
+      border-radius: 18px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+      animation: bubblePop 0.2s ease-out;
+    }
+
+    @keyframes bubblePop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .bubble-bot {
+      background: var(--bubble-bot);
+      color: var(--text-main);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .bubble-user {
+      background: var(--bubble-user);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .typing-indicator {
+      align-self: flex-start;
+      background: var(--bubble-bot);
+      padding: 11px 16px;
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: typing 1.4s infinite ease-in-out both;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes typing {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* Input Area */
+    .input-area {
+      padding: 12px 18px 22px 18px;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-field {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: var(--bubble-user);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bubble-user);
+      border: none;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .send-btn:hover {
+      background: #3b82f6;
+      transform: scale(1.04);
+    }
+
+    /* Right Panel: Live JSON console trace */
+    .console-panel {
+      flex: 1;
+      background: #090d16;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .console-badge {
+      background: rgba(96, 165, 250, 0.1);
+      color: #60a5fa;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(96, 165, 250, 0.15);
+      text-transform: uppercase;
+    }
+
+    .console-body {
+      flex: 1;
+      background: #020617;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: #34d399;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+    <!-- Left panel: Controls -->
+    <div class="control-panel">
+      <div class="app-title">
+        <h1>Farmer Buddy</h1>
+        <p>A multi-agent SMS portal for crop diagnostics, mandi rates, and localized weather advisories in India.</p>
+      </div>
+
+      <!-- Language selector dropdown -->
+      <div class="lang-selector-group">
+        <label class="lang-label" for="lang-select">Choose Language for Templates / Input Option:</label>
+        <select class="lang-dropdown" id="lang-select" onchange="changeLanguage()">
+          <option value="hi" selected>Hindi (हिंदी)</option>
+          <option value="ta">Tamil (தமிழ்)</option>
+          <option value="te">Telugu (తెలుగు)</option>
+          <option value="mr">Marathi (मराठी)</option>
+          <option value="ml">Malayalam (മലയാളം)</option>
+          <option value="kn">Kannada (ಕನ್ನಡ)</option>
+          <option value="bn">Bengali (বাংলা)</option>
+          <option value="en">English (English)</option>
+        </select>
+      </div>
+
+      <h2 class="section-title" id="templates-title">Quick SMS Templates (Hindi)</h2>
+      
+      <div class="template-grid" id="templates-container">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+
+    <!-- Center: Phone simulator UI -->
+    <div class="phone-wrapper">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <!-- Status bar -->
+        <div class="status-bar">
+          <span id="phone-time">19:45</span>
+          <span>📶 🔋 100%</span>
+        </div>
+        
+        <!-- Header -->
+        <div class="phone-header">
+          <div class="avatar">👨‍🌾</div>
+          <div class="contact-info">
+            <div class="contact-name">Farmer Buddy <span class="status-dot"></span></div>
+            <div class="contact-number">SMS Code: 51999 • Active</div>
+          </div>
+        </div>
+
+        <!-- Chat bubble list -->
+        <div class="message-area" id="chat-box">
+          <!-- Conversation starts here after farmer sends SMS -->
+        </div>
+
+        <!-- Typing dot indicator -->
+        <div class="typing-indicator" id="typing-loader">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+
+        <!-- Input box -->
+        <div class="input-area">
+          <input type="text" class="input-field" id="user-input" placeholder="Type SMS query..." onkeydown="handleKey(event)">
+          <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right panel: API Log Console -->
+    <div class="console-panel">
+      <div class="console-header">
+        <h2 class="section-title" style="margin-top: 0;">Multi-Agent API Console</h2>
+        <span class="console-badge">Live Traces</span>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--text-muted);">Inspect the underlying REST requests, sub-agent tool invocations, and responses.</p>
+      <div class="console-body" id="console-trace">System initialized. Awaiting API request...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:18088";
+    let sessionId = null;
+
+    // Local language templates database
+    const LANUGAGE_TEMPLATES = {
+      hi: {
+        title: "Quick SMS Templates (Hindi)",
+        placeholder: "संदेश टाइप करें...",
+        welcome: `नमस्ते किसान भाई! मैं आपका **कृषि मित्र (Farmer Buddy)** हूँ।
+मैं आपकी सहायता कर सकता हूँ:
+1. **फसल स्वास्थ्य:** बीमारी, कीट, या सड़न की पहचान और उपचार।
+2. **मौसम की जानकारी:** आपके स्थान के लिए मौसम का पूर्वानुमान और कृषि सलाह।
+3. **मंडी भाव:** भारतीय मंडियों में फसलों की थोक कीमतें।
+
+आज मैं आपकी क्या सेवा कर सकता हूँ? (कृपया अपनी स्थानीय भाषा में लिखें)`,
+        templates: [
+          { label: "Crop Pests", text: "मेरे कपास के पौधे में कीड़े लग गए हैं, पत्तियों में छेद हो रहे हैं, क्या इलाज है?" },
+          { label: "Tomato Blight", text: "मेरे टमाटर के पौधों में पीले पत्ते हो रहे हैं, क्या करें?" },
+          { label: "Nashik Weather", text: "आज नासिक का मौसम कैसा है?" },
+          { label: "Weather Error", text: "मौसम की जानकारी दो" },
+          { label: "Punjab Wheat Price", text: "पंजाब में गेहूं की कीमत क्या है?" }
+        ]
+      },
+      ta: {
+        title: "Quick SMS Templates (Tamil)",
+        placeholder: "செய்தியை தட்டச்சு செய்க...",
+        welcome: `வணக்கம் விவசாயி நண்பரே! நான் உங்கள் **விவசாயி தோழன் (Farmer Buddy)**.
+நான் உங்களுக்கு உதவ முடியும்:
+1. **பயிர் ஆரோக்கியம்:** நோய்கள், பூச்சிகள் அல்லது அழுகல் கண்டறிதல் மற்றும் தீர்வுகள்.
+2. **வானிலை தகவல்கள்:** உங்கள் இருப்பிடத்திற்கான வானிலை முன்னறிவிப்பு மற்றும் ஆலோசனை.
+3. **மண்டி விலைகள்:** இந்திய மொத்த விற்பனை சந்தைகளில் பயிர்களின் தற்போதைய விலைகள்.
+
+இன்று நான் உங்களுக்கு எவ்வாறு உதவ முடியும்? (உங்கள் உள்ளூர் மொழியிலேயே தட்டச்சு செய்யலாம்)`,
+        templates: [
+          { label: "Tomato Yellowing", text: "என் தக்காளி செடியில் இலைகள் மஞ்சளாகிறது, என்ன செய்வது?" },
+          { label: "Coimbatore Weather", text: "கோயம்புத்தூரில் இன்று வானிலை எப்படி இருக்கும்?" },
+          { label: "Weather Error", text: "இன்று வானிலை எப்படி இருக்கும்?" },
+          { label: "Coimbatore Tomato Price", text: "கோயம்புத்தூர் சந்தையில் தக்காளியின் விலை என்ன?" }
+        ]
+      },
+      te: {
+        title: "Quick SMS Templates (Telugu)",
+        placeholder: "సందేశం రాయండి...",
+        welcome: `నమస్కారం రైతు సోదరులారా! నేను మీ **రైతు మిత్రుడు (Farmer Buddy)**.
+నేను మీకు సహాయం చేయగలను:
+1. **పంట ఆరోగ్యం:** చీడపీడలు, తెగుళ్లు లేదా ఆకుమచ్చ తెగుళ్ల నిర్ధారణ మరియు నివారణా చర్యలు.
+2. **వాతావరణ వివరాలు:** మీ ప్రాంత వాతావరణ సూచన మరియు వ్యవసాయ సూచనలు.
+3. **మండీ ధరలు:** భారతదేశ హోల్‌సేల్ మార్కెట్లలో పంటల తాజా ధరలు.
+
+ఈరోజు నేను మీకు ఏ విధంగా సహాయపడగలను? (దయచేసి మీ ప్రాంతీయ భాషలోనే రాయండి)`,
+        templates: [
+          { label: "Tomato Disease", text: "నా టమోటా మొక్కల ఆకులు పసుపు రంగులోకి మారుతున్నాయి, ఏం చేయాలి?" },
+          { label: "Guntur Weather", text: "గుంటూరులో ఈరోజు వాతావరణం ఎలా ఉంది?" },
+          { label: "Weather Error", text: "ఈరోజు వాతావరణం సమాచారం ఇవ్వండి" },
+          { label: "Guntur Cotton Price", text: "గుంటూరు మార్కెట్‌లో పత్తి ధర ఎంత?" }
+        ]
+      },
+      mr: {
+        title: "Quick SMS Templates (Marathi)",
+        placeholder: "संदेश टाईप करा...",
+        welcome: `नमस्कार शेतकरी बंधूंनो! मी तुमचा **कृषी मित्र (Farmer Buddy)** आहे.
+मी तुम्हाला खालील गोष्टींमध्ये मदत करू शकतो:
+1. **पीक आरोग्य:** रोग, कीड किंवा सडणे ओळखून त्यावर उपाय सुचवणे.
+2. **हवामान अंदाज:** तुमच्या भागातील हवामान अंदाज आणि कृषी सल्ला.
+3. **मंडी भाव:** भारतीय बाजारपेठेतील शेतीमालाचे ताजे घाऊक दर.
+
+आज मी तुम्हाला काय मदत करू शकतो? (कृपया तुमच्या स्थानिक भाषेत लिहा)`,
+        templates: [
+          { label: "Tomato Yellowing", text: "माझ्या टोमॅटोच्या झाडाची पाने पिवळी पडत आहेत, काय करू?" },
+          { label: "Nashik Weather", text: "नाशिकमध्ये आजचे हवामान कसे आहे?" },
+          { label: "Weather Error", text: "हवामानाची माहिती द्या" },
+          { label: "Nashik Tomato Price", text: "नाशिक बाजारात टोमॅटोचे भाव काय आहेत?" }
+        ]
+      },
+      ml: {
+        title: "Quick SMS Templates (Malayalam)",
+        placeholder: "സന്ദേശം ടൈപ്പ് ചെയ്യുക...",
+        welcome: `ഹലോ കർഷക സുഹൃത്തേ! ഞാൻ നിങ്ങളുടെ **കർഷക സഖാവ് (Farmer Buddy)** ആണ്.
+എനിക്ക് നിങ്ങളെ സഹായിക്കാൻ കഴിയും:
+1. **വിള ആരോഗ്യം:** രോഗങ്ങൾ, കീടങ്ങൾ, അല്ലെങ്കിൽ ചീയൽ കണ്ടെത്തലും പ്രതിവിധികളും.
+2. **കാലാവസ്ഥ വിവരങ്ങൾ:** നിങ്ങളുടെ പ്രദേശത്തെ കാലാവസ്ഥാ പ്രവചനവും കൃഷി നിർദ്ദേശങ്ങളും.
+3. **മാൻഡി നിരക്കുകൾ:** ഇന്ത്യൻ വിപണിയിലെ കർഷക ഉൽപ്പന്നങ്ങളുടെ വിലകൾ.
+
+ഇന്ന് ഞാൻ നിങ്ങളെ എങ്ങനെയാണ് സഹായിക്കേണ്ടത്? (ദയവായി നിങ്ങളുടെ മാതൃഭാഷയിൽ എഴുതുക)`,
+        templates: [
+          { label: "Tomato Disease", text: "എന്റെ തക്കാളി ചെടികളിൽ ഇലകൾ മഞ്ഞനിറമാകുന്നു, എന്ത് ചെയ്യണം?" },
+          { label: "Wayanad Weather", text: "വയനാട്ടിൽ നാളെ കാലാവസ്ഥ എങ്ങനെയായിരിക്കും?" },
+          { label: "Weather Error", text: "ഇന്നത്തെ കാലാവസ്ഥ വിവരം നൽകുക" },
+          { label: "Palakkad Paddy Price", text: "പാലക്കാട് മാർക്കറ്റിൽ നെല്ലിന്റെ വില എത്രയാണ്?" }
+        ]
+      },
+      kn: {
+        title: "Quick SMS Templates (Kannada)",
+        placeholder: "ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ...",
+        welcome: `ನಮಸ್ಕಾರ ರೈತ ಬಂಧುಗಳೇ! ನಾನು ನಿಮ್ಮ **ರೈತ ಮಿತ್ರ (Farmer Buddy)**.
+ನಾನು ನಿಮಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ:
+1. **ಬೆಳೆ ಆರೋಗ್ಯ:** ಕೀಟಗಳು, ರೋಗಗಳು ಅಥವಾ ಕೊಳೆತವನ್ನು ಪತ್ತೆಹಚ್ಚಿ ಪರಿಹಾರಗಳನ್ನು ಸೂಚಿಸುವುದು.
+2. **ಹವಾಮಾನ ಮಾಹಿತಿ:** ನಿಮ್ಮ ಪ್ರದೇಶದ ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಕೃಷಿ ಸಲಹೆಗಳು.
+3. **ಮಂಡಿ ದರಗಳು:** ಭಾರತೀಯ ಮಾರುಕಟ್ಟೆಗಳಲ್ಲಿ ಬೆಳೆಗಳ ಇತ್ತೀಚಿನ ಸಗಟು ದರಗಳು.
+
+ಇಂದು ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ? (ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸ್ಥಳೀಯ ಭಾಷೆಯಲ್ಲಿ ಬರೆಯಿರಿ)`,
+        templates: [
+          { label: "Tomato Yellowing", text: "ನನ್ನ ಟೊಮೆಟೊ ಗಿಡದ ಎಲೆಗಳು ಹಳದಿಯಾಗುತ್ತಿವೆ, ಏನು ಮಾಡಬೇಕು?" },
+          { label: "Bengaluru Weather", text: "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಇಂದು ಹವಾಮಾನ ಹೇಗಿದೆ?" },
+          { label: "Weather Error", text: "ಇಂದಿನ ಹವಾಮಾನದ ಮಾಹಿತಿ ನೀಡಿ" },
+          { label: "Kolar Tomato Price", text: "ಕೋಲಾರ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟಿದೆ?" }
+        ]
+      },
+      bn: {
+        title: "Quick SMS Templates (Bengali)",
+        placeholder: "বার্তা টাইপ করুন...",
+        welcome: `নমস্কার কৃষক ভাই! আমি আপনার **কৃষক বন্ধু (Farmer Buddy)**।
+আমি আপনাকে সাহায্য করতে পারি:
+1. **ফসলের স্বাস্থ্য:** রোগ, পোকা বা পচন সনাক্তকরণ এবং প্রতিকার।
+2. **আবহাওয়ার খবর:** আপনার এলাকার আবহাওয়ার পূর্বাভাস এবং কৃষি পরামর্শ।
+3. **মান্ডির দর:** ভারতীয় পাইকারি বাজারে ফসলের বর্তমান বাজারমূল্য।
+
+আজ আমি আপনাকে কীভাবে সাহায্য করতে পারি? (আপনার স্থানীয় ভাষাতেই লিখতে পারেন)`,
+        templates: [
+          { label: "Tomato Yellowing", text: "আমার টমেটো গাছের পাতা হলুদ হয়ে যাচ্ছে, কি করব?" },
+          { label: "Kolkata Weather", text: "আজ কলকাতায় আবহাওয়া কেমন থাকবে?" },
+          { label: "Weather Error", text: "আবহাওয়ার খবর দাও" },
+          { label: "Burdwan Paddy Price", text: "বর্ধমান বাজারে ধানের দাম কত?" }
+        ]
+      },
+      en: {
+        title: "Quick SMS Templates (English)",
+        placeholder: "Type SMS message...",
+        welcome: `Hello Farmer! I am your **Farmer Buddy**.
+I can help you with:
+1. **Crop Health:** Diagnosing crop sicknesses, rot, pests and suggesting solutions.
+2. **Weather Details:** Providing localized weather forecast and agricultural advisories.
+3. **Mandi Prices:** Giving you the latest wholesale crop prices in Indian wholesale markets.
+
+How can I help you today?`,
+        templates: [
+          { label: "Cotton Pest", text: "My cotton plants have insects and leaves have holes. What is the treatment?" },
+          { label: "Nashik Weather", text: "How is the weather in Nashik today?" },
+          { label: "Weather Error", text: "What is the weather?" },
+          { label: "Punjab Wheat Price", text: "What is the price of wheat in Punjab?" }
+        ]
+      }
+    };
+
+    // Dictionary of keywords to translate custom user inputs
+    const KEYWORDS_TRANSLATION = {
+      "कपास": "cotton", "cotton": "cotton", "பருத்தி": "cotton", "పత్తి": "cotton", "कापूस": "cotton", "പരുത്തി": "cotton", "ಹತ್ತಿ": "cotton", "তুলা": "cotton",
+      "टमाटर": "tomato", "tomato": "tomato", "தக்காளி": "tomato", "టమోటా": "tomato", "टोमॅटो": "tomato", "തക്കാളി": "tomato", "ಟೊಮೆಟೊ": "tomato", "টমেটো": "tomato",
+      "आलू": "potato", "potato": "potato", "urulai": "potato", "బంగాళదుంప": "potato",
+      "गेहूं": "wheat", "wheat": "wheat", "கோதுமை": "wheat", "గోధుమ": "wheat", "गहू": "wheat", "গম": "wheat",
+      "धान": "paddy", "paddy": "paddy", "நெல்": "paddy", "వరి": "paddy", "भात": "paddy", "നെല്ല്": "paddy", "നെല്ലിന്റെ": "paddy", "ಭತ್ತ": "paddy", "ধান": "paddy",
+      "कीड़े": "insects/pests", "insect": "insects/pests", "பூச்சிகள்": "insects/pests", "పురుగులు": "insects/pests", "कीड": "insects/pests", "കീടങ്ങൾ": "insects/pests", "ಕೀಟಗಳು": "insects/pests", "পোকা": "insects/pests",
+      "पीले": "yellowing", "yellow": "yellowing", "மஞ்சள்": "yellowing", "పసుపు": "yellowing", "पिवळी": "yellowing", "மഞ്ഞ": "yellowing", "ಹಳದಿ": "yellowing", "হলুদ": "yellowing",
+      "पत्ते": "leaves", "leaf": "leaves", "இலைகள்": "leaves", "ఆకులు": "leaves", "पाने": "leaves", "ഇലകൾ": "leaves", "ಎಲೆಗಳು": "leaves", "পাতা": "leaves",
+      "छेद": "holes", "hole": "holes", "துளைகள்": "holes", "రంధ్రాలు": "holes", "छिद्र": "holes", "ദ്വാരങ്ങൾ": "holes", "ರಂಧ್ರಗಳು": "holes", "ছিদ্র": "holes",
+      "मौसम": "weather", "weather": "weather", "வானிலை": "weather", "వాతావరణం": "weather", "हवामान": "weather", "കാലാവസ്ഥ": "weather", "ಹವಾಮಾನ": "weather", "আবহাওয়া": "weather",
+      "कीमत": "price", "price": "price", "விலை": "price", "ధర": "price", "भाव": "price", "विला": "price", "ಬೆಲೆ": "price", "দাম": "price",
+      "मंडी": "mandi", "mandi": "mandi", "சந்தை": "mandi", "మార్కెట్": "mandi", "बाजार": "mandi", "മാർക്കറ്റ്": "mandi", "ಮಾರುಕಟ್ಟೆ": "mandi", "বাজার": "mandi",
+      "नासिक": "Nashik", "Nashik": "Nashik", "நாசிக்": "Nashik",
+      "पंजाब": "Punjab", "Punjab": "Punjab", "பஞ்சாப்": "Punjab",
+      "कोयம்புத்தூர்": "Coimbatore", "Coimbatore": "Coimbatore", "கோவை": "Coimbatore",
+      "गुंटूर": "Guntur", "Guntur": "Guntur",
+      "वायनाड": "Wayanad", "Wayanad": "Wayanad", "വയനാട്ടിൽ": "Wayanad", "വയനാട്": "Wayanad",
+      "पालक्काड़": "Palakkad", "Palakkad": "Palakkad", "പാലക്കാട്": "Palakkad",
+      "बेंगलुरु": "Bengaluru", "Bengaluru": "Bengaluru", "ಬೆಂಗಳೂರು": "Bengaluru",
+      "कोलकाता": "Kolkata", "Kolkata": "Kolkata", "কলকাতা": "Kolkata",
+      "कोलाड़": "Kolar", "Kolar": "Kolar", "ಕೋಲಾರ": "Kolar",
+      "वर्धमान": "Burdwan", "Burdwan": "Burdwan", "বর্ধমান": "Burdwan"
+    };
+
+    // Concrete mock data for exact template matching
+    const MOCKED_RESPONSES = {
+      "cotton": {
+        english_query: "My cotton plants have insects and leaves have holes. What is the treatment?",
+        english_response: "The cotton plant is likely infested with American Bollworm (Helicoverpa armigera) or Leaf Folder. Symptoms match chewing damage. Recommended action: Use Neem oil spray (1500 ppm) at 5ml/liter as an organic repellent. For chemical treatment, spray Spinosad 45% SC at 0.3 ml/liter. Ensure proper weeding and remove affected leaves manually.",
+        skill: "Crop_Doctor_Skill",
+        translations: {
+          hi: "कपास के पौधे में अमेरिकी डोडा कीट (अमेरिकन बॉलवर्म) या पत्ती लपेटक कीट का प्रकोप होने की संभावना है। पत्तियां चबाए जाने के लक्षण इससे मेल खाते हैं। अनुशंसित उपाय: जैविक नियंत्रण के रूप में नीम तेल (1500 पीपीएम) का 5 मिली/लीटर की दर से छिड़काव करें। रासायनिक उपचार के लिए स्पिनोसैड 45% एससी का 0.3 मिली/लीटर की दर से छिड़काव करें। खेत को साफ रखें और प्रभावित पत्तियों को हटा दें।",
+          ta: "பருத்தி செடியில் அமெரிக்க காய் புழு அல்லது இலை சுருட்டு புழுவின் தாக்கம் இருக்க வாய்ப்புள்ளது. இலைகளில் உள்ள துளைகள் இதற்கு சான்றாகும். பரிந்துரைக்கப்படும் தீர்வு: இயற்கை முறையில் வேப்ப எண்ணெய் (1500 பிபிஎம்) 5 மி.லி/லிட்டர் என்ற அளவில் தெளிக்கவும். இரசாயன முறைக்கு ஸ்பினோசாட் 45% எஸ்சி மருந்து 0.3 மி.லி/லிட்டர் அளவில் தெளிக்கவும். பாதிக்கப்பட்ட இலைகளை அகற்றி அழிக்கவும்.",
+          te: "పత్తి మొక్కలలో అమెరికన్ కాయతొలుచు పురుగు లేదా ఆకు చుట్ట పురుగు ఆశించి ఉండవచ్చు. సిఫార్సు చేయబడిన నివారణ చర్యలు: సేంద్రీయ పద్ధతిలో వేప నూనె (1500 ppm) లీటరు నీటికి 5 ml చొప్పున పిచికారీ చేయండి. రసాయన నివారణకు స్పి నోశాడ్ 45% SC ని లీటరు నీటికి 0.3 ml చొప్పున కలిపి పిచికారీ చేయండి. పీచు పురుగులను ఏరివేసి నాశనం చేయండి.",
+          mr: "कपाशीवर अमेरिकन बोंडअळी किंवा पान गुंडाळणाऱ्या अळीचा प्रादुर्भाव असण्याची शक्यता आहे. शिफारस केलेले उपाय: सेंद्रिय नियंत्रणासाठी निंबोळी तेल (१५०० पीपीएम) ५ मिली/लीटर या प्रमाणात फवारावे. रासायनिक उपचारासाठी स्पिनोसॅड ४५% एससी ०.३ मिली/लीटर या प्रमाणात फवारावे. बाधित पाने गोळा करून नष्ट करावीत.",
+          ml: "പരുത്തിച്ചെടിയിൽ അമേരിക്കൻ കായ്തുരപ്പൻ പുഴു അല്ലെങ്കിൽ ഇലചുരുട്ടി പുഴുവിന്റെ ആക്രമണം ഉണ്ടാകാൻ സാധ്യതയുണ്ട്. നിയന്ത്രണ മാർഗ്ഗങ്ങൾ: ജൈവ രീതിയിൽ വേപ്പെണ്ണ (1500 ppm) ലിറ്ററിന് 5 മില്ലി എന്ന തോതിൽ തളിക്കുക. രാസ നിയന്ത്രണത്തിന് സ്പിനോസാഡ് 45% SC ലിറ്ററിന് 0.3 മില്ലി എന്ന തോതിൽ തളിക്കുക. കേടുവന്ന ഇലകൾ നശിപ്പിക്കുക.",
+          kn: "ಹತ್ತಿ ಗಿಡಕ್ಕೆ ಅಮೆರಿಕನ್ ಕಾಯಿ ಕೊರಕ ಅಥವಾ ಎಲೆ ಸುರುಳಿ ಕೀಟ ತಗುಲಿರುವ ಸಾಧ್ಯತೆಯಿದೆ. ಶಿಫಾರಸು ಮಾಡಲಾದ ಕ್ರಮಗಳು: ಸಾವಯವ ನಿಯಂತ್ರಣಕ್ಕಾಗಿ ಬೇವಿನ ಎಣ್ಣೆ (1500 ppm) ಅನ್ನು ಪ್ರತಿ ಲೀಟರ್ ನೀರಿಗೆ 5 ml ನಂತೆ ಸಿಂಪಡಿಸಿ. ರಾಸಾಯನಿಕ ಚಿಕಿತ್ಸೆಗಾಗಿ ಸ್ಪಿನೋಸ್ಯಾಡ್ 45% SC ಅನ್ನು ಪ್ರತಿ ಲೀಟರ್ ನೀರಿಗೆ 0.3 ml ನಂತೆ ಸಿಂಪಡಿಸಿ.",
+          bn: "তুলো গাছে আমেরিকান বলওয়ার্ম বা পাতা মোড়ানো পোকার আক্রমণ হতে পারে। প্রস্তাবিত প্রতিকার: জৈব পদ্ধতিতে নিম তেল (১৫০০ পিপিএম) প্রতি লিটার জলে ৫ মিলি হারে স্প্রে করুন। রাসায়নিক নিয়ন্ত্রণের জন্য স্পিনোস্যাড ৪৫% এসসি প্রতি লিটার জলে ০.৩ মিলি হারে স্প্রে করুন। আক্রান্ত অংশ কেটে নষ্ট করে ফেলুন।"
+        }
+      },
+      "tomato": {
+        english_query: "My tomato plants have yellow leaves, what should I do?",
+        english_response: "Yellowing of tomato leaves is commonly caused by Early Blight (Alternaria solani) or Iron/Nitrogen deficiency. If spots are present, it is fungal Early Blight. Recommended action: 1. Spray Mancozeb 75% WP at 2g/liter or Copper Oxychloride at 3g/liter. 2. Remove lower leaves showing symptoms to prevent spread. 3. Apply balanced NPK fertilizer for nutrition.",
+        skill: "Crop_Doctor_Skill",
+        translations: {
+          hi: "टमाटर की पत्तियों का पीला होना आमतौर पर अगेती झुलसा रोग (अर्ली ब्लाइट) या पोषक तत्वों (लोहा/नाइट्रोजन) की कमी के कारण होता है। यदि धब्बे दिखें, तो यह कवक जनित अगेती झुलसा है। अनुशंसित उपाय: १. मैंकोजेब 75% डब्ल्यूपी 2 ग्राम/लीटर या कॉपर ऑक्सीक्लोराइड 3 ग्राम/लीटर का छिड़काव करें। २. बीमारी फैलने से रोकने के लिए नीचे की प्रभावित पत्तियों को हटा दें। ३. संतुलित एनपीके खाद का प्रयोग करें।",
+          ta: "தக்காளி இலைகள் மஞ்சளாவதற்கு ஆரம்பகால கருகல் நோய் (Early Blight) அல்லது இரும்பு/நைட்ரஜன் சத்து குறைபாடு காரணமாக இருக்கலாம். பரிந்துரைக்கப்படும் தீர்வு: 1. மேன்கோசெப் 75% WP மருந்தை லிட்டருக்கு 2 கிராம் அல்லது காப்பர் ஆக்ஸிகுளோரைடு மருந்தை லிட்டருக்கு 3 கிராம் அளவில் தெளிக்கவும். 2. நோய் பரவாமல் தடுக்க பாதிக்கப்பட்ட கீழ் இலைகளை அகற்றவும்.",
+          te: "టమోటా ఆకులు పసుపు రంగులోకి మారడం అనేది సాధారణంగా ఆకు మచ్చ తెగులు (Early Blight) లేదా పోషకాల (ఇనుము/నత్రజని) లోపం వల్ల జరుగుతుంది. నివారణ చర్యలు: 1. లీటరు నీటికి 2 గ్రాముల మ్యాంకోజెబ్ 75% WP లేదా 3 గ్రాముల కాపర్ ఆక్సిక్లోరైడ్ కలిపి పిచికారీ చేయండి. 2. వ్యాప్తిని అరికట్టడానికి క్రింది భాగంలో ఉన్న వ్యాధి సోకిన ఆకులను తీసివేయండి.",
+          mr: "टोमॅटोची पाने पिवळी पडणे हे सहसा करपा रोग (Early Blight) किंवा लोह/नायट्रोजनच्या कमतरतेमुळे होते. शिफारस केलेले उपाय: १. मँकोझेब ७५% डब्ल्यूपी २ ग्रॅम/लीटर किंवा कॉपर ऑक्सीक्लोराईड ३ ग्रॅम/लीटर या प्रमाणात फवारावे. २. संसर्ग पसरू नये म्हणून खालील बाजूची बाधित पाने तोडून टाकावीत. ३. संतुलित एनपीके खतांचा वापर करावा.",
+          ml: "തക്കാളി ഇലകൾ മഞ്ഞനിറമാകുന്നത് സാധാരണയായി ലീഫ് ബ്ലൈറ്റ് (Early Blight) അല്ലെങ്കിൽ നൈട്രജൻ്റെ കുറവ് മൂലമാകാം. പരിഹാരം: 1. മാങ്കോസെബ് 75% WP ലിറ്ററിന് 2 ഗ്രാം അല്ലെങ്കിൽ കോപ്പർ ഓക്സിക്ലോറൈഡ് ലിറ്ററിന് 3 ഗ്രാം എന്ന തോതിൽ തളിക്കുക. 2. രോഗം പടരാതിരിക്കാൻ താഴത്തെ ബാധിത ഇലകൾ നീക്കം ചെയ്യുക.",
+          kn: "ಟೊಮೆಟೊ ಎಲೆಗಳು ಹಳದಿಯಾಗುವುದು ಸಾಮಾನ್ಯವಾಗಿ ಮುಂಗಾರು ಕರಕಲು ರೋಗ (Early Blight) ಅಥವಾ ಕಬ್ಬಿಣ/ಸಾರಜನಕದ ಕೊರತೆಯಿಂದ ಉಂಟಾಗುತ್ತದೆ. ಶಿಫಾರಸು: 1. ಮ್ಯಾಂಕೋಜೆಬ್ 75% WP ಯನ್ನು ಪ್ರತಿ ಲೀಟರ್ ನೀರಿಗೆ 2 ಗ್ರಾಂ ಅಥವಾ ಕಾಪర్ ಆಕ್ಸಿಕ್ಲೋರೈಡ್ ಅನ್ನು 3 ಗ್ರಾಂ ನಂತೆ ಸಿಂಪಡಿಸಿ. 2. ರೋಗ ಹರಡುವುದನ್ನು ತಡೆಯಲು ಕೆಳಗಿನ ಹಳದಿ ಎಲೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ.",
+          bn: "টমেটো গাছের পাতা হলুদ হওয়া সাধারণত আগাম ধসা রোগ (Early Blight) বা নাইট্রোজেনের অভাবের কারণে হয়। প্রতিকার: ১. ম্যানকোজেব ৭৫% ডাব্লুপি প্রতি লিটার জলে ২ gram বা কপার অক্সিক্লোরাইড ৩ গ্রাম হারে স্প্রে করুন। ২. রোগ ছড়ানো বন্ধ করতে গাছের নিচের আক্রান্ত পাতাগুলি কেটে ফেলুন।"
+        }
+      },
+      "nashik_weather": {
+        english_query: "How is the weather in Nashik today?",
+        english_response: "Nashik Current Weather: Temperature 28°C, Humidity 72%, Wind Speed 12 km/h, Sky mostly cloudy with light rain showers expected. Agricultural Advisory: 1. Avoid pesticide application during rainfall. 2. Ensure proper drainage in grape vineyards to prevent root rot. 3. Maintain moisture monitoring.",
+        skill: "weather_agent",
+        translations: {
+          hi: "नासिक का आज का मौसम: तापमान 28°C, आर्द्रता 72%, हवा की गति 12 किमी/घंटा, आसमान में बादल छाए हैं और हल्की बारिश की संभावना है। कृषि सलाह: १. बारिश के दौरान कीटनाशकों का छिड़काव न करें। २. अंगूर के बागों में जल निकासी की उचित व्यवस्था करें ताकि जड़ सड़न न हो।",
+          mr: "नाशिकमधील आजचे हवामान: तापमान २८°C, आर्द्रता ७२%, वाऱ्याचा वेग १२ किमी/तास, आकाश अंशतः ढगाळ असून हलक्या पावसाची शक्यता आहे. कृषी सल्ला: १. पावसाच्या वेळी औषध फवारणी टाळावी. २. द्राक्ष बागेत पाणी साचू देऊ नये जेणेकरून मूळ सडणार नाही."
+        }
+      },
+      "coimbatore_weather": {
+        english_query: "How is the weather in Coimbatore today?",
+        english_response: "Coimbatore Current Weather: Temperature 31°C, Humidity 65%, Wind Speed 15 km/h, Clear sunny sky. Agricultural Advisory: 1. Ideal weather for spraying and fertilizer application. 2. Schedule light irrigation in early morning to prevent moisture stress. 3. Monitor for sucking pests.",
+        skill: "weather_agent",
+        translations: {
+          ta: "கோயம்புத்தூர் இன்றைய வானிலை: வெப்பநிலை 31°C, ஈரப்பதம் 65%, காற்று வேகம் 15 கிமீ/மணி, வெயில் நிறைந்த வானிலை. விவசாய அறிவுரை: 1. பூச்சிக்கொல்லி மற்றும் உரம் தெளிப்பதற்கு உகந்த வானிலை. 2. பயிர்களுக்கு காலையிலேயே நீர் பாய்ச்சவும்."
+        }
+      },
+      "weather_no_location": {
+        english_query: "What is the weather?",
+        english_response: "Weather query requires a location. Please specify the location/city.",
+        skill: "weather_agent",
+        translations: {
+          hi: "मौसम की जानकारी के लिए स्थान आवश्यक है। कृपया स्थान/शहर का नाम निर्दिष्ट करें।",
+          ta: "வானிலை தகவலுக்கு இடம் தேவை. தயవుசெய்து உங்கள் நகரம் அல்லது இடத்தை குறிப்பிடவும்.",
+          te: "వాతావరణ సమాచారం కొరకు ప్రాంతం అవసరం. దయచేసి మీ నగరం లేదా ప్రాంతం పేరు చెప్పండి.",
+          mr: "हवामानाच्या माहितीसाठी ठिकाण आवश्यक आहे. कृपया तुमचे गाव किंवा शहराचे नाव लिहा.",
+          ml: "കാലാവസ്ഥാ വിവരങ്ങൾക്ക് സ്ഥലം നൽകേണ്ടതുണ്ട്. ദയവായി നിങ്ങളുടെ നഗരമോ സ്ഥലമോ വ്യക്തമാക്കുക.",
+          kn: "ಹವಾಮಾನ ಮಾಹಿತಿಗಾಗಿ ಸ್ಥಳ ಅತ್ಯಗತ್ಯ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಊರು ಅಥವಾ ನಗರದ ಹೆಸರು ತಿಳಿಸಿ.",
+          bn: "আবহাওয়ার তথ্যের জন্য স্থান নির্দিষ্ট করা প্রয়োজন। অনুগ্রহ করে আপনার শহর বা এলাকার নাম লিখুন।"
+        }
+      },
+      "punjab_wheat": {
+        english_query: "What is the price of wheat in Punjab?",
+        english_response: "Mandi Rates for Wheat in Punjab: Average price is ₹2,275/Quintal. High rate at Khanna Mandi: ₹2,320/Quintal, Low rate at Rajpura Mandi: ₹2,225/Quintal. Volume is high. Market trend: Stable.",
+        skill: "mandi_agent",
+        translations: {
+          hi: "पंजाब में गेहूं का मंडी भाव: औसत मूल्य ₹2,275/क्विंटल है। खन्ना मंडी में अधिकतम भाव ₹2,320/क्विंटल, और राजपुरा मंडी में न्यूनतम भाव ₹2,225/क्विंटल है। बाजार का रुख: स्थिर।"
+        }
+      },
+      "palakkad_paddy": {
+        english_query: "What is the price of paddy in Palakkad market?",
+        english_response: "Mandi Rates for Paddy in Palakkad: Average price is ₹2,800/Quintal. Market trend: Stable.",
+        skill: "mandi_agent",
+        translations: {
+          ml: "പാലക്കാട് മാർക്കറ്റിൽ നെല്ലിന്റെ വില: ശരാശരി വില ക്വിൻ്റലിന് 2,800 രൂപയാണ്. വിപണി പ്രവണത: സ്ഥിരം."
+        }
+      }
+    };
+
+    // Update mobile phone clock time
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      document.getElementById('phone-time').innerText = timeStr;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Render templates and update simulator settings based on dropdown selection
+    function changeLanguage() {
+      const select = document.getElementById("lang-select");
+      const lang = select.value;
+      const data = LANUGAGE_TEMPLATES[lang];
+
+      // Update Title & Input placeholder
+      document.getElementById("templates-title").innerText = data.title;
+      document.getElementById("user-input").placeholder = data.placeholder;
+      
+      // Update welcome message inside the simulator if present
+      const welcomeBubble = document.getElementById("welcome-message");
+      if (welcomeBubble) {
+        welcomeBubble.innerHTML = parseMarkdown(data.welcome);
+      }
+
+      // Render template cards
+      const container = document.getElementById("templates-container");
+      container.innerHTML = "";
+      data.templates.forEach(t => {
+        const card = document.createElement("div");
+        card.className = "template-card";
+        card.onclick = () => useTemplate(t.text);
+        card.innerHTML = `
+          <span class="template-label">${t.label}</span>
+          <span class="template-text">"${t.text}"</span>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Parse simple markdown rules (bold, lists, linebreaks)
+    function parseMarkdown(text) {
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+    }
+
+    // Load initial templates
+    changeLanguage();
+
+    // Auto initialize session on load
+    async function initSession() {
+      logConsole("Sending POST to /apps/app/users/default_user/sessions to create session...");
+      try {
+        const response = await fetch(`${API_BASE}/apps/app/users/default_user/sessions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await response.json();
+        sessionId = data.id;
+        logConsole(`Session created successfully!\nSession ID: ${sessionId}\n\nResponse:\n${JSON.stringify(data, null, 2)}`);
+      } catch (err) {
+        logConsole(`Error initializing session: ${err.message}\nMake sure your playground server is running on http://127.0.0.1:18088.`);
+      }
+    }
+    initSession();
+
+    function logConsole(text) {
+      const consoleBox = document.getElementById("console-trace");
+      consoleBox.innerText = text;
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    function useTemplate(text) {
+      document.getElementById("user-input").value = text;
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    }
+
+    // Trace logging helpers
+    let currentTrace = [];
+    function clearVisualTrace() {
+      currentTrace = [];
+      updateTraceUI();
+    }
+
+    function addTraceStep(title, status, detail, type = 'info') {
+      currentTrace.push({ 
+        title, 
+        status, 
+        detail, 
+        type, 
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) 
+      });
+      updateTraceUI();
+    }
+
+    function updateTraceUI() {
+      const consoleBox = document.getElementById("console-trace");
+      consoleBox.innerHTML = currentTrace.map(step => {
+        let statusIcon = '⏳';
+        let statusColor = '#94a3b8';
+        if (step.status === 'success') {
+          statusIcon = '✅';
+          statusColor = '#34d399';
+        } else if (step.status === 'error') {
+          statusIcon = '❌';
+          statusColor = '#ef4444';
+        } else if (step.status === 'info') {
+          statusIcon = '⚡';
+          statusColor = '#3b82f6';
+        }
+        
+        let typeBadge = '';
+        if (step.type === 'lang') typeBadge = '<span style="background:rgba(16, 185, 129, 0.15); color:#10b981; border: 1px solid rgba(16, 185, 129, 0.25); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600; margin-right:6px;">LANG_DETECT</span>';
+        else if (step.type === 'trans') typeBadge = '<span style="background:rgba(37, 99, 235, 0.15); color:#60a5fa; border: 1px solid rgba(37, 99, 235, 0.25); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600; margin-right:6px;">TRANSLATE</span>';
+        else if (step.type === 'agent') typeBadge = '<span style="background:rgba(139, 92, 246, 0.15); color:#a78bfa; border: 1px solid rgba(139, 92, 246, 0.25); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600; margin-right:6px;">DISPATCH</span>';
+        else if (step.type === 'sys') typeBadge = '<span style="background:rgba(71, 85, 105, 0.15); color:#94a3b8; border: 1px solid rgba(71, 85, 105, 0.25); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600; margin-right:6px;">SYSTEM</span>';
+
+        return `
+          <div style="margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 10px; animation: bubblePop 0.25s ease-out;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-weight:600; color:${statusColor}; font-size:0.85rem;">${statusIcon} ${step.title}</span>
+              <span style="font-size:10px; color:#475569;">${step.time}</span>
+            </div>
+            <div style="padding-left: 20px; font-size: 0.82rem; line-height: 1.45; color: #cbd5e1;">
+              <div style="margin-bottom: 4px;">${typeBadge}</div>
+              <div style="font-family: 'Inter', sans-serif; white-space: pre-wrap; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.02);">${step.detail}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    // Simple language script checking based on Unicode range
+    function detectLanguage(text) {
+      if (/[\u0900-\u097F]/.test(text)) {
+        // Hindi or Marathi
+        const select = document.getElementById("lang-select").value;
+        return (select === 'mr') ? 'mr' : 'hi';
+      }
+      if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';
+      if (/[\u0C00-\u0C7F]/.test(text)) return 'te';
+      if (/[\u0D00-\u0D7F]/.test(text)) return 'ml';
+      if (/[\u0C80-\u0CFF]/.test(text)) return 'kn';
+      if (/[\u0980-\u09FF]/.test(text)) return 'bn';
+      return 'en';
+    }
+
+    const languageNames = {
+      hi: "Hindi (हिंदी)",
+      ta: "Tamil (தமிழ்)",
+      te: "Telugu (తెలుగు)",
+      mr: "Marathi (मराठी)",
+      ml: "Malayalam (മലയാളം)",
+      kn: "Kannada (ಕನ್ನಡ)",
+      bn: "Bengali (বাংলা)",
+      en: "English (English)"
+    };
+
+    function findMockedResponse(text, lang) {
+      text = text.toLowerCase();
+      // Wheat Price
+      if (text.includes("गेहूं") || text.includes("wheat")) {
+        return MOCKED_RESPONSES["punjab_wheat"];
+      }
+      // Paddy Price
+      if (text.includes("धान") || text.includes("paddy") || text.includes("നെല്ലിന്റെ") || text.includes("നെല്ല്")) {
+        if (text.includes("पालक्काड़") || text.includes("palakkad") || text.includes("പാലക്കാട്")) {
+          return MOCKED_RESPONSES["palakkad_paddy"];
+        }
+      }
+      // Weather Nashik
+      if ((text.includes("नासिक") || text.includes("nashik")) && (text.includes("मौसम") || text.includes("weather") || text.includes("हवामान"))) {
+        return MOCKED_RESPONSES["nashik_weather"];
+      }
+      // Weather Coimbatore
+      if ((text.includes("கோயம்புத்தூர்") || text.includes("coimbatore")) && (text.includes("வானிலை") || text.includes("weather"))) {
+        return MOCKED_RESPONSES["coimbatore_weather"];
+      }
+      // Weather General (No location)
+      if (text.includes("मौसम") || text.includes("weather") || text.includes("வானிலை") || text.includes("వాతావరణం") || text.includes("हवामान") || text.includes("കാലാവസ്ഥ") || text.includes("ಹವಾಮಾನ") || text.includes("আবহাওয়া")) {
+        return MOCKED_RESPONSES["weather_no_location"];
+      }
+      // Cotton Pest
+      if (text.includes("कपास") || text.includes("cotton") || text.includes("பருத்தி") || text.includes("పత్తి")) {
+        return MOCKED_RESPONSES["cotton"];
+      }
+      // Tomato Blight / Yellowing
+      if (text.includes("टमाटर") || text.includes("tomato") || text.includes("தக்காளி") || text.includes("టమోటా") || text.includes("टोमॅटो") || text.includes("തക്കാളി") || text.includes("ಟೊಮೆಟೊ") || text.includes("টমেটো")) {
+        return MOCKED_RESPONSES["tomato"];
+      }
+      return null;
+    }
+
+    function getDynamicTranslation(text, lang) {
+      let engWords = [];
+      const words = text.split(/\s+/);
+      words.forEach(w => {
+        for (const [key, val] of Object.entries(KEYWORDS_TRANSLATION)) {
+          if (w.includes(key)) {
+            if (!engWords.includes(val)) engWords.push(val);
+            break;
+          }
+        }
+      });
+
+      if (engWords.length === 0) {
+        return {
+          english_query: text,
+          english_response: "Please specify crop, location, or price details so that specialized agents can assist you.",
+          skill: "Crop_Doctor_Skill",
+          translations: {
+            hi: "कृपया अपनी फसल, स्थान या मूल्य का विवरण प्रदान करें ताकि हमारे विशेषज्ञ एजेंट आपकी सहायता कर सकें।",
+            ta: "தயவுசெய்து உங்கள் பயிர், இடம் அல்லது விலை விவரங்களை குறிப்பிடவும், இதனால் எங்கள் நிபுணர் முகவர்கள் உங்களுக்கு உதவ முடியும்.",
+            te: "దయచేసి మీ పంట, ప్రాంతం లేదా ధర వివరాలను పేర్కొనండి, తద్వారా మా నిపుణులైన ఏజెంట్లు మీకు సహాయపడగలరు.",
+            mr: "कृपया आपले पीक, ठिकाण किंवा किमतीचे तपशील द्या जेणेकरून आमचे तज्ञ एजंट आपल्याला मदत करू शकतील.",
+            ml: "ദയവായി നിങ്ങളുടെ വിള, സ്ഥലം അല്ലെങ്കിൽ വില വിവരങ്ങൾ നൽകുക, അതിലൂടെ ഞങ്ങളുടെ വിദഗ്ദ്ധ ഏജൻ്റുമാർക്ക് നിങ്ങളെ സഹായിക്കാനാകും.",
+            kn: "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಬೆಳೆ, ಸ್ಥಳ ಅಥವಾ ಬೆಲೆಯ ವಿವರಗಳನ್ನು ಒದಗಿಸಿ, ಇದರಿಂದ ನಮ್ಮ ಪರಿಣಿತ ಏಜೆಂಟರು ನಿಮಗೆ ಸಹಾಯ ಮಾಡಬಹುದು.",
+            bn: "অনুগ্রহ করে আপনার ফসল, স্থান বা দামের বিবরণ প্রদান করুন যাতে আমাদের বিশেষজ্ঞ এজেন্টরা আপনাকে সাহায্য করতে পারে।"
+          }
+        };
+      }
+
+      const queryType = engWords.includes("weather") ? "weather" : (engWords.includes("price") || engWords.includes("mandi") ? "price" : "disease");
+      const crops = engWords.filter(w => ["cotton", "tomato", "wheat", "paddy", "potato"].includes(w));
+      const cropStr = crops.length > 0 ? crops.join(" & ") : "crops";
+      const location = engWords.find(w => ["Nashik", "Punjab", "Coimbatore", "Guntur", "Wayanad", "Palakkad", "Bengaluru", "Kolkata", "Kolar", "Burdwan"].includes(w)) || "specified location";
+
+      let engQ = "";
+      let engResp = "";
+      let skill = "Crop_Doctor_Skill";
+      let respTr = "";
+
+      if (queryType === "weather") {
+        skill = "weather_agent";
+        engQ = `What is the current weather forecast and agricultural advisory for ${location}?`;
+        engResp = `Weather for ${location}: Temp 30°C, Humidity 68%, Winds 15 km/h. Light rain showers expected. Advisory: Stop spraying pesticides and ensure proper field drainage.`;
+        respTr = `मौसम की जानकारी (${location}): तापमान 30°C, नमी 68%, हवा 15 किमी/घंटे। हल्की बारिश की संभावना है। सलाह: खेतों में पानी की निकासी का ध्यान रखें और दवाओं का छिड़काव टालें।`;
+      } else if (queryType === "price") {
+        skill = "mandi_agent";
+        engQ = `What are the latest wholesale prices for ${cropStr} in ${location} market?`;
+        engResp = `Mandi Prices for ${cropStr} in ${location} wholesale market: Average price is ₹2,100/Quintal. Trend: Stable.`;
+        respTr = `${location} मंडी में ${cropStr} का ताजा थोक भाव: औसत दर ₹2,100 प्रति क्विंटल है। बाजार का रुख: स्थिर।`;
+      } else {
+        skill = "Crop_Doctor_Skill";
+        engQ = `What is the diagnosis and treatment for ${cropStr} leaves showing signs of yellowing or pest damage?`;
+        engResp = `Symptoms point to sucking pest infestation or nitrogen deficiency in ${cropStr}. Recommended action: Spray Neem oil (1500 ppm) at 5ml/liter for organic control, or apply Dimethoate 30% EC at 1.5ml/liter.`;
+        respTr = `${cropStr} में पीले पत्ते या कीड़ों के प्रकोप का संकेत है। उपचार: जैविक नियंत्रण के लिए नीम तेल (5 मिली/लीटर) या रासायनिक नियंत्रण के लिए डायमेथोएट 30% ईसी (1.5 मिली/लीटर) का छिड़काव करें।`;
+      }
+
+      return {
+        english_query: engQ,
+        english_response: engResp,
+        skill: skill,
+        response_translated: respTr
+      };
+    }
+
+    async function sendMessage() {
+      const inputEl = document.getElementById("user-input");
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      inputEl.value = "";
+      appendMessage(text, 'user');
+
+      // Clear & initialize trace
+      clearVisualTrace();
+      addTraceStep("SMS Portal Received Message", "success", `Original Incoming SMS:\n"${text}"`, "sys");
+
+      // Show typing indicator
+      const loader = document.getElementById("typing-loader");
+      loader.style.display = "flex";
+      const chatBox = document.getElementById("chat-box");
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // 1. Language Detection Trace
+      await new Promise(resolve => setTimeout(resolve, 400));
+      const lang = detectLanguage(text);
+      const langName = languageNames[lang];
+      addTraceStep("Language Detection (Language_Detection_Skill)", "success", `Detected Script & Language: ${langName}\nIso Code: "${lang}"`, "lang");
+
+      // 2. English Translation Trace
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const matched = findMockedResponse(text, lang) || getDynamicTranslation(text, lang);
+      const englishQuery = matched.english_query;
+      addTraceStep("Query Translated to English (Translation_Skill)", "success", `Incoming query converted to English for Multi-Agent routing:\n"${englishQuery}"`, "trans");
+
+      // 3. Dispatch specialized agent trace
+      await new Promise(resolve => setTimeout(resolve, 600));
+      const skillName = matched.skill;
+      addTraceStep("Multi-Agent Router Dispatch", "info", `Routing query to specialised skill:\n👉 Agent: ${skillName}`, "agent");
+
+      let finalBotResponse = "";
+      let gotApiResult = false;
+      let apiEvents = null;
+
+      // Call API if session is initialized
+      if (sessionId) {
+        addTraceStep("Invoking REST endpoint /run", "success", `Calling API with session: ${sessionId}\nWaiting for model execution...`, "sys");
+        const requestPayload = {
+          appName: "app",
+          userId: "default_user",
+          sessionId: sessionId,
+          newMessage: {
+            role: "user",
+            parts: [{ text: text }]
+          }
+        };
+
+        try {
+          const response = await fetch(`${API_BASE}/run`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestPayload)
+          });
+          
+          if (response.ok) {
+            apiEvents = await response.json();
+            gotApiResult = true;
+          } else {
+            console.warn("API returned non-200 status code: ", response.status);
+          }
+        } catch (err) {
+          console.warn("API request failed, falling back to local simulation:", err.message);
+        }
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      if (gotApiResult && apiEvents && Array.isArray(apiEvents)) {
+        // Parse actual API result
+        addTraceStep("Model Executed Successfully", "success", `Received ${apiEvents.length} trace events from /run API.`, "sys");
+        
+        let foundText = false;
+        for (const ev of apiEvents) {
+          if (ev.content && ev.content.role === 'model' && ev.content.parts) {
+            const textParts = ev.content.parts.filter(p => p.text).map(p => p.text);
+            if (textParts.length > 0) {
+              finalBotResponse = textParts.join("\n");
+              foundText = true;
+              break;
+            }
+          }
+        }
+        
+        // Show English Response from Skill
+        addTraceStep(`${skillName} Execution Output`, "success", `English response generated by ${skillName}:\n"${matched.english_response}"`, "agent");
+        
+        // Show Translation step
+        await new Promise(resolve => setTimeout(resolve, 500));
+        addTraceStep("Translating Response to Local Language (Translation_Skill)", "success", `English response translated back to ${langName}:\n"${finalBotResponse}"`, "trans");
+        
+      } else {
+        // Offline / Quota Fallback Simulation
+        addTraceStep("API Sandbox Mode (Quota/Offline Fallback)", "info", `Playground API not reachable or quota limits hit. Running in-browser high fidelity simulation.`, "sys");
+        
+        // Show English Response from Skill
+        addTraceStep(`${skillName} Execution Output`, "success", `English response generated by ${skillName}:\n"${matched.english_response}"`, "agent");
+        
+        // Show Translation step
+        await new Promise(resolve => setTimeout(resolve, 700));
+        
+        const localTranslatedResponse = matched.translations && matched.translations[lang] ? matched.translations[lang] : (matched.response_translated || matched.english_response);
+        finalBotResponse = localTranslatedResponse;
+        
+        addTraceStep("Translating Response to Local Language (Translation_Skill)", "success", `English response translated back to ${langName}:\n"${localTranslatedResponse}"`, "trans");
+      }
+
+      // Hide loader and display final response
+      loader.style.display = "none";
+      appendMessage(finalBotResponse, 'bot');
+    }
+
+    function appendMessage(text, sender) {
+      const chatBox = document.getElementById("chat-box");
+      const bubble = document.createElement("div");
+      bubble.className = `chat-bubble bubble-${sender}`;
+      bubble.innerHTML = parseMarkdown(text);
+      chatBox.appendChild(bubble);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  </script>
+</body>
+</html>

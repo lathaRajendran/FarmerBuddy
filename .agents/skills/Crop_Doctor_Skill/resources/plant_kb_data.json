@@ -1,0 +1,54 @@
+{
+  "crops": {
+    "rice": {
+      "blast": {
+        "symptoms": "Spindle-shaped lesions on leaves with gray or whitish centers and brown borders. Can also affect nodes and neck of panicles causing them to break.",
+        "cure": "Spray Tricyclazole 75% WP @ 0.6 g/liter of water or Carbendazim 50% WP @ 1 g/liter. Avoid excess nitrogenous fertilizers."
+      },
+      "bacterial_leaf_blight": {
+        "symptoms": "Water-soaked stripes starting from leaf tips and margins, turning yellow-white with wavy edges. Droplets of bacterial ooze may be seen on leaves.",
+        "cure": "Spray Streptocycline @ 0.15 g mixed with Copper Oxychloride @ 2.5 g per liter of water. Avoid excess nitrogen and avoid flooding fields with infected runoff."
+      },
+      "stem_borer": {
+        "symptoms": "Larvae bore into the stem causing 'dead hearts' in young plants (wilting and drying of the central shoot) and 'whiteheads' (empty, white panicles) at flowering stage.",
+        "cure": "Apply Cartap Hydrochloride 4G @ 10 kg/acre or spray Chlorantraniliprole 18.5% SC @ 60 ml/acre. Install pheromone traps."
+      }
+    },
+    "wheat": {
+      "rust": {
+        "symptoms": "Orange-yellow or reddish-brown pustules on leaves, leaf sheaths, and stems, resembling rust on iron.",
+        "cure": "Spray Propiconazole 25% EC @ 1 ml/liter of water or Tebuconazole 250% EC @ 1 ml/liter. Grow resistant varieties like HD 2967 or HD 3086."
+      },
+      "loose_smut": {
+        "symptoms": "Grains in the ears are replaced by a black, dusty mass of fungal spores. Visible only after heading.",
+        "cure": "Treat seeds with Carboxin 75% WP @ 2.5 g/kg seed or Carbendazim 50% WP @ 2 g/kg seed before sowing."
+      }
+    },
+    "cotton": {
+      "pink_bollworm": {
+        "symptoms": "Larvae feed on flower buds leading to 'rosette flowers' which fail to open properly. Boreholes on green bolls filled with frass, stained lint, and damaged seeds.",
+        "cure": "Sow Bt cotton hybrids. Install pheromone traps @ 5/acre for monitoring. If threshold exceeded, spray Profenofos 50% EC @ 2 ml/liter of water or Lambda-cyhalothrin 5% EC @ 1 ml/liter."
+      },
+      "root_rot": {
+        "symptoms": "Sudden wilting and death of plants in patches. Roots become soft, shredded, and show bark peeling.",
+        "cure": "Drench the soil with Carbendazim 50% WP @ 1 g/liter of water. Practice crop rotation and avoid waterlogging."
+      }
+    },
+    "tomato": {
+      "early_blight": {
+        "symptoms": "Concentric black rings (target board pattern) starting on older leaves. Leaves turn yellow and drop off.",
+        "cure": "Spray Mancozeb 75% WP @ 2 g/liter or Chlorothalonil 75% WP @ 2 g/liter. Prune lower leaves to improve air circulation."
+      },
+      "late_blight": {
+        "symptoms": "Dark, water-soaked lesions on leaves and stems, turning brown-black. In humid weather, a white downy mold appears on the underside of leaves.",
+        "cure": "Spray Metalaxyl 8% + Mancozeb 64% WP @ 2 g/liter of water or Cymoxanil + Mancozeb @ 2 g/liter. Avoid overhead irrigation."
+      }
+    },
+    "potato": {
+      "late_blight": {
+        "symptoms": "Similar to tomato late blight. Dark lesions on leaves with white growth on undersides in wet conditions, leading to tuber rot.",
+        "cure": "Spray Mancozeb @ 2 g/liter as preventive measure, or Metalaxyl + Mancozeb @ 2 g/liter when symptoms appear. Destroy infected crop debris."
+      }
+    }
+  }
+}
